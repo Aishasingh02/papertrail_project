@@ -1,6 +1,4 @@
-/* =========================
-   GLOBAL STYLES
-========================= */
+/* GLOBAL */
 
 #root {
   min-height: 100vh;
@@ -23,9 +21,9 @@ input {
   font: inherit;
 }
 
-/* =========================
-   MAIN DASHBOARD
-========================= */
+button {
+  cursor: pointer;
+}
 
 .dashboard {
   max-width: 1500px;
@@ -33,16 +31,14 @@ input {
   padding: 28px 36px;
 }
 
-/* =========================
-   HEADER AND BRAND
-========================= */
+/* HEADER */
 
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding-bottom: 24px;
+  padding-bottom: 23px;
   border-bottom: 1px solid #e4e7ec;
 }
 
@@ -55,13 +51,14 @@ input {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 43px;
+  height: 43px;
+  border-radius: 9px;
   background: #253b62;
   color: white;
-  font-size: 23px;
+  font-size: 17px;
   font-weight: 800;
+  letter-spacing: -1px;
 }
 
 .brand h1 {
@@ -72,26 +69,25 @@ input {
 .brand p {
   margin: 4px 0 0;
   color: #758094;
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* =========================
-   NAVIGATION
-========================= */
+/* NAVIGATION */
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  margin-left: auto;
 }
 
 .main-nav button {
   padding: 10px 14px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 5px;
   background: transparent;
   color: #667085;
-  cursor: pointer;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -104,16 +100,14 @@ input {
   color: white;
 }
 
-/* =========================
-   HEADER DATE
-========================= */
+/* DATE */
 
 .today {
   display: flex;
   align-items: center;
   gap: 9px;
   color: #475467;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .live-dot {
@@ -123,28 +117,19 @@ input {
   background: #20a477;
 }
 
-.date-label {
-  padding: 7px 11px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 7px;
-}
-
-/* =========================
-   INTRO SECTION
-========================= */
+/* INTRO */
 
 .intro {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  margin: 34px 0 24px;
+  margin: 32px 0 23px;
 }
 
 .eyebrow {
   margin: 0 0 7px;
   color: #697b9b;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
@@ -152,7 +137,7 @@ input {
 .intro h2,
 .tracking-heading h2 {
   margin: 0;
-  font-size: 29px;
+  font-size: 28px;
   letter-spacing: -0.7px;
 }
 
@@ -163,12 +148,12 @@ input {
 }
 
 .refresh-button {
-  padding: 11px 15px;
+  padding: 10px 15px;
   background: white;
   border: 1px solid #dfe3e9;
-  border-radius: 7px;
+  border-radius: 6px;
   color: #344054;
-  cursor: pointer;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -176,22 +161,24 @@ input {
   background: #f5f7fa;
 }
 
-/* =========================
-   SUMMARY CARDS
-========================= */
+.refresh-button:disabled {
+  opacity: 0.6;
+}
+
+/* STATISTICS */
 
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 25px;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
-  padding: 19px;
+  padding: 17px 19px;
   background: white;
-  border: 1px solid #e8ebf0;
-  border-radius: 11px;
+  border: 1px solid #e6e9ee;
+  border-radius: 7px;
 }
 
 .stat-card span,
@@ -204,7 +191,7 @@ input {
 .stat-card strong {
   display: block;
   margin: 10px 0 5px;
-  font-size: 30px;
+  font-size: 28px;
 }
 
 .stat-card .red {
@@ -215,58 +202,116 @@ input {
   color: #bb7c21;
 }
 
-/* =========================
-   ORDERS TABLE
-========================= */
-
-.orders-panel {
-  background: white;
-  border: 1px solid #e7eaf0;
-  border-radius: 12px;
-  overflow: hidden;
+.stat-card .green {
+  color: #26814e;
 }
+
+/* COMMON PANELS */
+
+.priority-panel,
+.held-panel,
+.orders-panel {
+  margin-bottom: 23px;
+  background: white;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+}
+
+.priority-panel,
+.held-panel {
+  padding: 20px;
+}
+
+.priority-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.priority-heading h3,
+.held-panel h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #293448;
+}
+
+.priority-heading p,
+.held-panel > p {
+  margin: 5px 0 0;
+  color: #737f91;
+  font-size: 12px;
+}
+
+.priority-count {
+  color: #344f7d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* HELD ORDERS */
+
+.held-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 17px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0f3;
+  color: #475467;
+  font-size: 12px;
+}
+
+.held-row strong {
+  color: #293448;
+}
+
+.held-row span:nth-child(3) {
+  flex: 1;
+  color: #8992a2;
+}
+
+/* TABLE HEADING */
 
 .panel-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  padding: 20px 22px;
+  padding: 19px 21px;
   border-bottom: 1px solid #edf0f3;
 }
 
 .panel-heading h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .panel-heading p {
   margin: 4px 0 0;
   color: #758094;
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* =========================
-   FILTERS
-========================= */
+/* FILTERS */
 
 .filters {
   display: flex;
-  gap: 10px;
+  gap: 9px;
 }
 
 .filters select {
-  padding: 9px 12px;
+  padding: 9px 11px;
   border: 1px solid #dfe4eb;
-  border-radius: 7px;
+  border-radius: 5px;
   background: white;
   color: #344054;
-  cursor: pointer;
+  font-size: 12px;
 }
 
-/* =========================
-   TABLE
-========================= */
+/* TABLE */
 
 .table-scroll {
   overflow-x: auto;
@@ -280,17 +325,17 @@ table {
 }
 
 th {
-  padding: 13px 16px;
-  background: #f9fafb;
+  padding: 13px 15px;
+  background: #f8f9fb;
   color: #737f91;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 td {
-  padding: 15px 16px;
+  padding: 14px 15px;
   border-top: 1px solid #f0f1f4;
   color: #465166;
   font-size: 12px;
@@ -303,7 +348,7 @@ td small {
 
 td strong {
   color: #293448;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 td small {
@@ -316,15 +361,13 @@ tbody tr:hover {
   background: #fafbfc;
 }
 
-/* =========================
-   STAGE BADGES
-========================= */
+/* BADGES */
 
 .stage-badge,
 .status {
   display: inline-block;
   padding: 6px 9px;
-  border-radius: 20px;
+  border-radius: 4px;
   font-size: 10px;
   font-weight: 700;
 }
@@ -338,10 +381,6 @@ tbody tr:hover {
   background: #fff0d7;
   color: #986311;
 }
-
-/* =========================
-   URGENCY STATUS
-========================= */
 
 .status.late {
   background: #fee9e7;
@@ -363,9 +402,7 @@ tbody tr:hover {
   color: #536781;
 }
 
-/* =========================
-   ACTION BUTTONS
-========================= */
+/* ACTIONS */
 
 .actions {
   display: flex;
@@ -375,8 +412,7 @@ tbody tr:hover {
 .action-button {
   padding: 7px 9px;
   border: 0;
-  border-radius: 7px;
-  cursor: pointer;
+  border-radius: 5px;
   font-size: 10px;
   font-weight: 600;
 }
@@ -410,46 +446,41 @@ tbody tr:hover {
   font-size: 11px;
 }
 
-/* =========================
-   EMPTY AND ERROR STATES
-========================= */
+/* EMPTY AND ERROR */
 
 .empty-state {
   padding: 35px;
   text-align: center;
   color: #778195;
+  font-size: 13px;
 }
 
 .error-banner {
   padding: 15px;
   color: #bd3434;
   background: #fff0ef;
-  text-align: center;
+  font-size: 13px;
 }
 
-/* =========================
-   FOOTER
-========================= */
+/* FOOTER */
 
 footer {
   padding: 22px 0;
+  text-align: center;
   color: #929baa;
   font-size: 11px;
-  text-align: center;
 }
 
-/* =========================
-   CUSTOMER TRACKING PAGE
-========================= */
+/* CUSTOMER TRACKING */
 
 .tracking-page {
   max-width: 720px;
-  margin: 55px auto;
-  padding: 25px;
+  margin: 45px auto;
+  padding: 22px;
 }
 
 .tracking-heading {
-  margin-bottom: 25px;
+  margin-bottom: 24px;
 }
 
 .tracking-heading h2 {
@@ -458,25 +489,25 @@ footer {
 
 .tracking-heading > p:last-child {
   color: #778195;
-  font-size: 14px;
+  font-size: 13px;
 }
 
-/* Tracking Form */
+/* TRACKING FORM */
 
 .tracking-form,
 .tracking-result {
-  padding: 25px;
+  padding: 24px;
   margin-bottom: 20px;
   background: white;
-  border: 1px solid #e7eaf0;
-  border-radius: 12px;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
 }
 
 .tracking-form label {
   display: block;
   margin: 15px 0 7px;
   color: #344054;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -484,13 +515,13 @@ footer {
   width: 100%;
   padding: 12px;
   border: 1px solid #dfe4eb;
-  border-radius: 7px;
+  border-radius: 5px;
   outline: none;
+  font-size: 13px;
 }
 
 .tracking-form input:focus {
   border-color: #526f9d;
-  box-shadow: 0 0 0 3px #e8edf7;
 }
 
 .tracking-form button {
@@ -498,10 +529,10 @@ footer {
   padding: 13px;
   margin-top: 20px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #253b62;
   color: white;
-  cursor: pointer;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -510,16 +541,15 @@ footer {
 }
 
 .tracking-form button:disabled {
-  cursor: wait;
   opacity: 0.6;
 }
 
 .tracking-error {
   color: #c03932;
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* Tracking Result */
+/* TRACKING RESULT */
 
 .tracking-result {
   color: #465166;
@@ -553,7 +583,7 @@ footer {
   color: #344054;
 }
 
-/* Tracking Progress */
+/* TRACKING PROGRESS */
 
 .progress-steps {
   display: flex;
@@ -588,28 +618,26 @@ footer {
   font-size: 9px;
 }
 
-/* Customer Notifications */
+/* TRACKING NOTICES */
 
 .tracking-notice {
   padding: 12px;
   margin-top: 18px;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #fff3df;
   color: #96600c;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .tracking-success {
   padding: 12px;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #e7f5eb;
   color: #227c43;
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
+/* RESPONSIVE */
 
 @media (max-width: 1000px) {
   .dashboard {
@@ -657,12 +685,13 @@ footer {
 
   .main-nav {
     width: 100%;
+    margin: 0;
   }
 
   .main-nav button {
     flex: 1;
     padding: 10px 7px;
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .tracking-page {
@@ -682,6 +711,12 @@ footer {
     align-items: flex-start;
     flex-direction: column;
   }
+
+  .held-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -699,5 +734,10 @@ footer {
 
   .filters select {
     width: 100%;
+  }
+
+  .priority-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
