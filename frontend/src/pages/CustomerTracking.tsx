@@ -1,17 +1,6 @@
 import { useState, type FormEvent } from "react";
-
-type TrackingResult = {
-  reference: string;
-  customerName: string;
-  service: string;
-  receivedOn: string;
-  stage: string;
-  dueDate: string;
-  status: {
-    late: boolean;
-    atRisk: boolean;
-  };
-};
+import { trackCustomerOrder } from "../services/orderService";
+import type { TrackingResult } from "../types/order";
 
 const stages = [
   "RECEIVED",
@@ -28,84 +17,76 @@ function CustomerTracking() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function trackOrder(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function trackOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     setError("");
     setResult(null);
-
-    if (!reference.trim() || !email.trim()) {
-      setError("Please enter both your reference number and email.");
-      return;
-    }
 
     try {
       setLoading(true);
 
-      const response = await fetch("/api/customer/track", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          reference: reference.trim(),
-          email: email.trim().toLowerCase(),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to find your order.");
-      }
+      const data = await trackCustomerOrder(
+        reference.trim(),
+        email.trim().toLowerCase()
+      );
 
       setResult(data);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong."
+        err instanceof Error
+          ? err.message
+          : "Unable to find your order."
       );
     } finally {
       setLoading(false);
     }
   }
 
-  const currentIndex =
-    result?.stage === "ON_HOLD"
-      ? -1
-      : stages.indexOf(result?.stage ?? "");
+  const currentIndex = result
+    ? stages.indexOf(result.stage)
+    : -1;
 
   return (
     <section className="tracking-page">
       <div className="tracking-heading">
-        <p className="eyebrow">CUSTOMER PORTAL</p>
+        <span className="section-kicker">CUSTOMER PORTAL</span>
         <h2>Track your document</h2>
-        <p>Check the progress of your document request securely.</p>
+        <p>
+          Enter your order reference and registered email to check
+          the current progress.
+        </p>
       </div>
 
       <form className="tracking-form" onSubmit={trackOrder}>
         <label htmlFor="reference">Order reference</label>
+
         <input
           id="reference"
           value={reference}
-          onChange={(e) => setReference(e.target.value)}
+          onChange={(event) => setReference(event.target.value)}
           placeholder="Example: PT-1001"
           required
         />
 
         <label htmlFor="email">Registered email address</label>
+
         <input
           id="email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
           required
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? "Checking..." : "Track my order"}
+          {loading ? "Checking..." : "Find my order"}
         </button>
 
-        {error && <p className="tracking-error">{error}</p>}
+        {error && (
+          <p className="tracking-error">{error}</p>
+        )}
       </form>
 
       {result && (
@@ -126,7 +107,10 @@ function CustomerTracking() {
           <p>Hello, {result.customerName}.</p>
 
           <p>
-            Service: <strong>{result.service.replaceAll("_", " ")}</strong>
+            Service:{" "}
+            <strong>
+              {result.service.replaceAll("_", " ")}
+            </strong>
           </p>
 
           <p>
@@ -134,13 +118,14 @@ function CustomerTracking() {
           </p>
 
           <p>
-            Estimated service deadline: <strong>{result.dueDate}</strong>
+            Estimated service deadline:{" "}
+            <strong>{result.dueDate}</strong>
           </p>
 
           {result.stage === "ON_HOLD" ? (
             <p className="tracking-notice">
-              Your order is temporarily paused. Please contact our support
-              team for assistance.
+              Your order is temporarily paused. Please contact our
+              support team for assistance.
             </p>
           ) : (
             <>
@@ -174,7 +159,7 @@ function CustomerTracking() {
               <p className="tracking-notice">
                 Your estimated service deadline is approaching.
               </p>
-          )}
+            )}
 
           {result.stage === "DELIVERED" && (
             <p className="tracking-success">
