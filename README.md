@@ -1,94 +1,155 @@
-\# PaperTrail – Order Tracking and Operations Management
+PaperTrail – Order Tracking and Operations Management
 
+PaperTrail is a web-based order tracking and operations management application designed to help teams monitor service requests, manage order progress, track deadlines, and handle customer enquiries through a centralized dashboard.
 
+The application provides visibility into order status, priorities, service-level deadlines, and order history, helping teams manage daily operations more efficiently.
 
-PaperTrail is a web-based order tracking and operations management application designed to help teams monitor service requests, manage order progress, track deadlines, and handle customer enquiries.
+Features
 
+1. Operations Dashboard
 
+- View overall order statistics.
+- Monitor orders across different processing stages.
+- Get an overview of pending, active, and completed orders.
+- Identify orders that need attention.
 
-\## Features
+2. Order Management
 
+- View and manage customer orders.
+- Track orders through different processing stages.
+- Update order status as work progresses.
+- Put orders on hold with a reason.
+- Resume orders when the issue is resolved.
 
+3. Priority Queue
 
-\- \*\*Operations Dashboard:\*\* View order statistics and monitor ongoing operations.
+- Identify high-priority orders.
+- Rank orders based on urgency and operational requirements.
+- Highlight orders that need immediate attention.
 
-\- \*\*Order Management:\*\* Track orders through different processing stages.
+4. Customer Order Tracking
 
-\- \*\*Priority Queue:\*\* Identify orders that require attention based on urgency and deadlines.
+- Allow customers to track their orders using their order reference and registered email address.
+- Display the current order status and progress.
 
-\- \*\*Search and Filtering:\*\* Search orders by reference number, customer name, email, or service. Filter by stage and urgency.
+5. Order History
 
-\- \*\*Hold and Resume:\*\* Temporarily put an order on hold with a reason and resume it later.
+- Maintain a history of order status changes.
+- Record important order updates.
+- Track hold and resume activities for better transparency.
 
-\- \*\*Order History:\*\* View the history of changes made to an order.
+6. Search and Filtering
 
-\- \*\*Customer Tracking:\*\* Allow customers to check their order status using their reference number and email.
+- Search orders by reference, customer name, email, or service.
+- Filter orders by processing stage and urgency.
 
-\- \*\*SLA Monitoring:\*\* Identify late and at-risk orders using working-day calculations.
+7. SLA and Working-Day Calculations
 
+- Calculate deadlines using working days.
+- Monitor service-level timelines.
+- Identify orders approaching or exceeding their deadlines.
 
+Technology Stack
 
-\## Technology Stack
+Frontend
 
+- React
+- TypeScript
+- Vite
 
+Backend
 
-\### Frontend
+- Node.js
+- Express.js
+- TypeScript
 
-\- React
+Database
 
-\- TypeScript
+- SQLite
+- Prisma ORM
 
-\- Vite
+Project Structure
 
-\- CSS
-
-
-
-\### Backend
-
-\- Node.js
-
-\- Express.js
-
-\- TypeScript
-
-\- Prisma ORM
-
-\- SQLite
-
-
-
-\## Project Structure
-
-
-
-```text
-
-papertrail/
-
-├── frontend/
-
-│   ├── src/
-
-│   │   ├── components/
-
-│   │   │   ├── dashboard/
-
-│   │   │   ├── layout/
-
-│   │   │   └── orders/
-
-│   │   ├── pages/
-
-│   │   ├── services/
-
-│   │   ├── types/
-
-│   │   └── utils/
-
-│   └── package.json
-
+papertrail_project/
 │
+├── frontend/
+│   ├── src/
+│   └── package.json
+│
+├── server/
+│   ├── prisma/
+│   ├── src/
+│   └── package.json
+│
+├── orders.json
+├── .gitignore
+└── README.md
+
+Application Workflow
+
+1. Orders are available in the system.
+2. The operations team views and monitors orders through the dashboard.
+3. Orders are searched, filtered, and prioritized.
+4. The team updates the processing stage as work progresses.
+5. Orders can be put on hold with a reason and resumed later.
+6. Order updates are maintained in the order history.
+7. Customers can track their orders using their reference number and registered email.
+
+Running the Project Locally
+
+Prerequisites
+
+- Node.js
+- npm
+
+Backend Setup
+
+cd server
+npm install
+
+Configure the required environment variables if applicable, then run the backend using the available project scripts.
+
+Frontend Setup
+
+cd frontend
+npm install
+npm run dev
+
+Open the local URL displayed by Vite in your browser.
+
+Testing
+
+The backend includes automated tests for application functionality and business logic.
+
+Run backend tests:
+
+cd server
+npm test
+
+Run backend type checking:
+
+npm run typecheck
+
+Build the frontend:
+
+cd frontend
+npm run build
+
+Demo Video
+
+Watch the project demonstration to see PaperTrail's dashboard, order management, priority queue, customer tracking, and order history in action.
+
+"Watch PaperTrail Demo Video" (https://drive.google.com/file/d/1Ldv96BztL5IwadaTH1sgobroH7wuxGMf/view?usp=drive_link)
+
+Author
+
+Aisha Singh
+
+GitHub: "Aishasingh02" (https://github.com/Aishasingh02)
+
+---
+
+PaperTrail – Making order tracking and operational management simpler, more transparent, and more efficient.
 
 ├── server/
 
