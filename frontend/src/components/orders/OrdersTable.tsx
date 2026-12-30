@@ -1,8 +1,6 @@
+
 import { useMemo, useState } from "react";
-import type {
-  Order,
-  OrderAction,
-} from "../../types/order";
+import type { Order, OrderAction } from "../../types/order";
 
 const stages = [
   "RECEIVED",
@@ -31,9 +29,19 @@ export default function OrdersTable({
 }: Props) {
   const [stageFilter, setStageFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
 
   const filteredOrders = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
     return orders.filter((order) => {
+      const matchesSearch =
+        !query ||
+        order.reference.toLowerCase().includes(query) ||
+        order.customerName.toLowerCase().includes(query) ||
+        order.email.toLowerCase().includes(query) ||
+        order.service.toLowerCase().replaceAll("_", " ").includes(query);
+
       const matchesStage =
         stageFilter === "ALL" || order.stage === stageFilter;
 
@@ -42,9 +50,9 @@ export default function OrdersTable({
         (statusFilter === "LATE" && order.late) ||
         (statusFilter === "AT_RISK" && order.atRisk);
 
-      return matchesStage && matchesStatus;
+      return matchesSearch && matchesStage && matchesStatus;
     });
-  }, [orders, stageFilter, statusFilter]);
+  }, [orders, stageFilter, statusFilter, search]);
 
   return (
     <section className="orders-panel">
@@ -55,6 +63,15 @@ export default function OrdersTable({
         </div>
 
         <div className="filters">
+          <input
+            type="search"
+            className="search-input"
+            placeholder="Search reference, customer, email..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label="Search orders"
+          />
+
           <select
             value={stageFilter}
             onChange={(event) => setStageFilter(event.target.value)}
@@ -87,7 +104,7 @@ export default function OrdersTable({
         <div className="empty-state">Loading orders...</div>
       ) : filteredOrders.length === 0 ? (
         <div className="empty-state">
-          No orders match these filters.
+          No orders match your search or filters.
         </div>
       ) : (
         <div className="table-scroll">
@@ -129,9 +146,7 @@ export default function OrdersTable({
 
                   <td>
                     {order.stage === "DELIVERED" ? (
-                      <span className="status delivered">
-                        Delivered
-                      </span>
+                      <span className="status delivered">Delivered</span>
                     ) : order.late ? (
                       <span className="status late">Late</span>
                     ) : order.atRisk ? (
