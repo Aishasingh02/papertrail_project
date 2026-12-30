@@ -1,6 +1,15 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
-import { BUSINESS_TODAY, getOrderStatus } from "../utils/dates.js";
+import {
+  BUSINESS_TODAY,
+  getOrderStatus,
+} from "../utils/dates.js";
+
+import {
+  validateStaffName,
+  validateHoldReason,
+  validateTrackingCredentials,
+} from "../utils/validation.js";
 
 export const ordersRouter = Router();
 
@@ -12,7 +21,7 @@ const stages = [
   "DELIVERED",
 ];
 
-// GET all orders with optional filters
+// GET all orders, with optional filters
 ordersRouter.get("/orders", async (req, res) => {
   try {
     const stage =
@@ -43,21 +52,19 @@ ordersRouter.get("/orders", async (req, res) => {
 
     res.json(result);
   } catch (error) {
-    console.error(error);
+    console.error("Get orders error:", error);
     res.status(500).json({ error: "Could not fetch orders" });
   }
 });
 
-// POST advance order to next stage
+// POST advance an order
 ordersRouter.post("/orders/:id/advance", async (req, res) => {
   try {
     const id = String(req.params.id);
-    const changedBy = String(req.body?.changedBy ?? "").trim();
+    const staff = validateStaffName(req.body?.changedBy);
 
-    if (!changedBy) {
-      return res.status(400).json({
-        error: "Staff name is required",
-      });
+    if (!staff.valid) {
+      return res.status(400).json({ error: staff.error });
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -93,7 +100,7 @@ ordersRouter.post("/orders/:id/advance", async (req, res) => {
           action: "STAGE_ADVANCED",
           oldValue: order.stage,
           newValue: newStage,
-          changedBy,
+          changedBy: staff.value,
         },
       });
 
@@ -110,7 +117,7 @@ ordersRouter.post("/orders/:id/advance", async (req, res) => {
       INVALID_TRANSITION: 400,
     };
 
-    console.error(error);
+    console.error("Advance order error:", error);
 
     res.status(errorCodes[message] ?? 500).json({
       error: errorCodes[message]
@@ -120,23 +127,20 @@ ordersRouter.post("/orders/:id/advance", async (req, res) => {
   }
 });
 
-// POST put an order on hold
+// POST place an order on hold
 ordersRouter.post("/orders/:id/hold", async (req, res) => {
   try {
     const id = String(req.params.id);
-    const reason = String(req.body?.reason ?? "").trim();
-    const changedBy = String(req.body?.changedBy ?? "").trim();
 
-    if (!reason) {
-      return res.status(400).json({
-        error: "Hold reason is required",
-      });
+    const staff = validateStaffName(req.body?.changedBy);
+    const reason = validateHoldReason(req.body?.reason);
+
+    if (!staff.valid) {
+      return res.status(400).json({ error: staff.error });
     }
 
-    if (!changedBy) {
-      return res.status(400).json({
-        error: "Staff name is required",
-      });
+    if (!reason.valid) {
+      return res.status(400).json({ error: reason.error });
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -145,9 +149,11 @@ ordersRouter.post("/orders/:id/hold", async (req, res) => {
       });
 
       if (!order) throw new Error("ORDER_NOT_FOUND");
+
       if (order.stage === "DELIVERED") {
         throw new Error("ORDER_DELIVERED");
       }
+
       if (order.stage === "ON_HOLD") {
         throw new Error("ALREADY_ON_HOLD");
       }
@@ -158,7 +164,7 @@ ordersRouter.post("/orders/:id/hold", async (req, res) => {
           heldFrom: order.stage,
           stage: "ON_HOLD",
           stageSince: BUSINESS_TODAY,
-          holdReason: reason,
+          holdReason: reason.value,
         },
       });
 
@@ -167,8 +173,8 @@ ordersRouter.post("/orders/:id/hold", async (req, res) => {
           orderId: id,
           action: "ORDER_ON_HOLD",
           oldValue: order.stage,
-          newValue: `ON_HOLD: ${reason}`,
-          changedBy,
+          newValue: `ON_HOLD: ${reason.value}`,
+          changedBy: staff.value,
         },
       });
 
@@ -185,7 +191,7 @@ ordersRouter.post("/orders/:id/hold", async (req, res) => {
       ALREADY_ON_HOLD: 400,
     };
 
-    console.error(error);
+    console.error("Hold order error:", error);
 
     res.status(errorCodes[message] ?? 500).json({
       error: errorCodes[message]
@@ -195,16 +201,14 @@ ordersRouter.post("/orders/:id/hold", async (req, res) => {
   }
 });
 
-// POST resume an order from hold
+// POST resume an order
 ordersRouter.post("/orders/:id/resume", async (req, res) => {
   try {
     const id = String(req.params.id);
-    const changedBy = String(req.body?.changedBy ?? "").trim();
+    const staff = validateStaffName(req.body?.changedBy);
 
-    if (!changedBy) {
-      return res.status(400).json({
-        error: "Staff name is required",
-      });
+    if (!staff.valid) {
+      return res.status(400).json({ error: staff.error });
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -213,6 +217,7 @@ ordersRouter.post("/orders/:id/resume", async (req, res) => {
       });
 
       if (!order) throw new Error("ORDER_NOT_FOUND");
+
       if (order.stage !== "ON_HOLD") {
         throw new Error("NOT_ON_HOLD");
       }
@@ -239,7 +244,7 @@ ordersRouter.post("/orders/:id/resume", async (req, res) => {
           action: "ORDER_RESUMED",
           oldValue: "ON_HOLD",
           newValue: previousStage,
-          changedBy,
+          changedBy: staff.value,
         },
       });
 
@@ -256,7 +261,7 @@ ordersRouter.post("/orders/:id/resume", async (req, res) => {
       INVALID_PREVIOUS_STAGE: 400,
     };
 
-    console.error(error);
+    console.error("Resume order error:", error);
 
     res.status(errorCodes[message] ?? 500).json({
       error: errorCodes[message]
@@ -266,10 +271,19 @@ ordersRouter.post("/orders/:id/resume", async (req, res) => {
   }
 });
 
-// GET order history
+// GET history for a specific order
 ordersRouter.get("/orders/:id/history", async (req, res) => {
   try {
     const id = String(req.params.id);
+
+    const order = await prisma.order.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
 
     const history = await prisma.orderHistory.findMany({
       where: { orderId: id },
@@ -278,24 +292,26 @@ ordersRouter.get("/orders/:id/history", async (req, res) => {
 
     res.json(history);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Could not fetch history" });
+    console.error("Order history error:", error);
+    res.status(500).json({ error: "Could not fetch order history" });
   }
 });
 
-// POST customer tracking
+// POST customer order tracking
 ordersRouter.post("/customer/track", async (req, res) => {
   try {
-    const reference = String(req.body?.reference ?? "").trim();
-    const email = String(req.body?.email ?? "")
-      .trim()
-      .toLowerCase();
+    const credentials = validateTrackingCredentials(
+      req.body?.reference,
+      req.body?.email
+    );
 
-    if (!reference || !email) {
+    if (!credentials.valid) {
       return res.status(400).json({
-        error: "Reference and email are required",
+        error: credentials.error,
       });
     }
+
+    const { reference, email } = credentials.value;
 
     const order = await prisma.order.findFirst({
       where: {
@@ -310,7 +326,7 @@ ordersRouter.post("/customer/track", async (req, res) => {
       });
     }
 
-    // Return customer-safe information only.
+    // Only customer-safe information is returned.
     res.json({
       reference: order.reference,
       customerName: order.customerName,
@@ -321,9 +337,7 @@ ordersRouter.post("/customer/track", async (req, res) => {
       status: getOrderStatus(order.dueDate, order.stage),
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Could not track order",
-    });
+    console.error("Customer tracking error:", error);
+    res.status(500).json({ error: "Could not track order" });
   }
 });
