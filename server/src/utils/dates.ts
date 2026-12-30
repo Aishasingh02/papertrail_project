@@ -41,18 +41,11 @@ export function workingDaysUntil(target: string): number {
 
 export function getOrderStatus(dueDate: string, stage: string) {
   if (stage === "DELIVERED") {
-    return {
-      late: false,
-      atRisk: false,
-    };
+    return { late: false, atRisk: false };
   }
 
   const late = dueDate < BUSINESS_TODAY;
-
   const atRisk = !late && workingDaysUntil(dueDate) <= 2;
 
-  return {
-    late,
-    atRisk,
-  };
+  return { late, atRisk };
 }
